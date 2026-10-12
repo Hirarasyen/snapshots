@@ -1,0 +1,195 @@
+---
+import { execFileSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { readFileSync } from 'node:fs';
+import SiteHead from '../components/SiteHead.astro';
+import GithubCta from '../components/GithubCta.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+const SITE_URL = 'https://samber.github.io/awesome-olap/';
+
+// Count list items in README to keep numberOfItems accurate at build time.
+const readmePath = resolve(process.cwd(), '..', 'README.md');
+const readmeText = readFileSync(readmePath, 'utf-8');
+const numberOfItems = (readmeText.match(/^- \[/gm) ?? []).length;
+
+// Use last git commit date for dateModified.
+let dateModified: string;
+try {
+  dateModified = execFileSync('git', ['log', '-1', '--format=%cI', '--', '../README.md'], { encoding: 'utf-8' }).trim();
+  if (!dateModified) throw new Error('empty');
+} catch {
+  dateModified = new Date().toISOString();
+}
+const title = 'Awesome OLAP – Curated list of OLAP databases and data engineering tools';
+const description =
+  'A curated list of OLAP databases, data engineering tools, columnar databases, data lake and lakehouse frameworks — covering 100+ tools across 20+ categories, for data engineers.';
+
+const author = {
+  '@type': 'Person',
+  '@id': `${SITE_URL}#author`,
+  name: 'Samuel Berthe',
+  url: 'https://github.com/samber',
+  sameAs: ['https://github.com/samber'],
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}#website`,
+      name: 'Awesome OLAP',
+      url: SITE_URL,
+      description,
+      inLanguage: 'en',
+      author: { '@id': `${SITE_URL}#author` },
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: `${SITE_URL}#\${search_term_string}`,
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    },
+    {
+      '@type': 'CollectionPage',
+      '@id': `${SITE_URL}#page`,
+      name: 'Awesome OLAP',
+      headline: title,
+      description,
+      url: SITE_URL,
+      inLanguage: 'en',
+      isPartOf: { '@id': `${SITE_URL}#website` },
+      author: { '@id': `${SITE_URL}#author` },
+      publisher: { '@id': `${SITE_URL}#author` },
+      about: {
+        '@type': 'Thing',
+        name: 'OLAP (Online Analytical Processing)',
+        description:
+          'Databases and query engines optimized for complex, read-heavy analytical queries over large datasets.',
+        sameAs: 'https://en.wikipedia.org/wiki/Online_analytical_processing',
+      },
+      keywords: [
+        'OLAP',
+        'columnar database',
+        'data engineering',
+        'data lake',
+        'lakehouse',
+        'ClickHouse',
+        'Apache Druid',
+        'Apache Pinot',
+        'DuckDB',
+        'Apache Iceberg',
+        'Delta Lake',
+        'Apache Parquet',
+        'query engine',
+        'ETL',
+        'ELT',
+        'stream processing',
+        'batch processing',
+        'data warehouse',
+        'analytical database',
+        'awesome list',
+      ],
+      numberOfItems,
+      dateModified,
+      hasPart: [
+        { '@type': 'WebPageElement', name: 'OLAP Databases', url: `${SITE_URL}#olap-databases` },
+        { '@type': 'WebPageElement', name: 'Real-time analytics', url: `${SITE_URL}#real-time-analytics` },
+        { '@type': 'WebPageElement', name: 'Search engines', url: `${SITE_URL}#search-engines` },
+        { '@type': 'WebPageElement', name: 'Hybrid OLAP/OLTP NewSQL (HTAP)', url: `${SITE_URL}#hybrid-olapoltp-newsql-aka-htap` },
+        { '@type': 'WebPageElement', name: 'Timeseries databases', url: `${SITE_URL}#timeseries` },
+        { '@type': 'WebPageElement', name: 'Managed cloud services', url: `${SITE_URL}#managed-cloud-services` },
+        { '@type': 'WebPageElement', name: 'Storage Engines', url: `${SITE_URL}#storage-engines` },
+        { '@type': 'WebPageElement', name: 'Data Lake', url: `${SITE_URL}#data-lake` },
+        { '@type': 'WebPageElement', name: 'File formats and serialization', url: `${SITE_URL}#file-formats-and-serialization` },
+        { '@type': 'WebPageElement', name: 'Open table formats', url: `${SITE_URL}#open-table-formats` },
+        { '@type': 'WebPageElement', name: 'Metastore', url: `${SITE_URL}#metastore` },
+        { '@type': 'WebPageElement', name: 'Object Storage', url: `${SITE_URL}#object-storage` },
+        { '@type': 'WebPageElement', name: 'Codecs, encoding and compression', url: `${SITE_URL}#codecs-encoding-and-compression` },
+        { '@type': 'WebPageElement', name: 'Brokers and distributed messaging', url: `${SITE_URL}#brokers-and-distributed-messaging` },
+        { '@type': 'WebPageElement', name: 'Ingestion and Querying', url: `${SITE_URL}#ingestion-and-querying` },
+        { '@type': 'WebPageElement', name: 'Stream processing', url: `${SITE_URL}#stream-processing` },
+        { '@type': 'WebPageElement', name: 'Batch processing', url: `${SITE_URL}#batch-processing` },
+        { '@type': 'WebPageElement', name: 'In-memory processing', url: `${SITE_URL}#in-memory-processing` },
+        { '@type': 'WebPageElement', name: 'Distributed SQL processing', url: `${SITE_URL}#distributed-sql-processing` },
+        { '@type': 'WebPageElement', name: 'Scheduler', url: `${SITE_URL}#scheduler` },
+        { '@type': 'WebPageElement', name: 'Durable execution', url: `${SITE_URL}#durable-execution` },
+        { '@type': 'WebPageElement', name: 'ETL, ELT and Reverse ETL', url: `${SITE_URL}#etl-elt-and-reverse-etl` },
+        { '@type': 'WebPageElement', name: 'BI & Visualization', url: `${SITE_URL}#bi--visualization` },
+        { '@type': 'WebPageElement', name: 'Datasets', url: `${SITE_URL}#datasets` },
+        { '@type': 'WebPageElement', name: 'Benchmark', url: `${SITE_URL}#benchmark` },
+      ],
+    },
+    author,
+  ],
+};
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Samuel Berthe" />
+    <link rel="canonical" href={SITE_URL} />
+    <link rel="icon" type="image/svg+xml" href="/awesome-olap/favicon.svg" />
+    <link rel="sitemap" type="application/xml" href="/awesome-olap/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Awesome OLAP" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={SITE_URL} />
+    <meta property="og:image" content={`${SITE_URL}og-image.svg`} />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@samuelberthe" />
+    <meta name="twitter:creator" content="@samuelberthe" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={`${SITE_URL}og-image.svg`} />
+
+    <!-- Keywords -->
+    <meta name="keywords" content="OLAP, columnar database, data engineering, data lake, lakehouse, ClickHouse, DuckDB, Apache Iceberg, Delta Lake, query engine, ETL, ELT, stream processing, data warehouse, analytical database" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <SiteHead />
+  </head>
+  <body>
+    <div class="hero">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">Awesome List</div>
+        <h1 class="hero-title">
+          <span class="hero-title-main">Awesome OLAP</span>
+        </h1>
+        <p class="hero-desc">
+          A curated list of OLAP databases, columnar stores, data lake &amp; lakehouse
+          frameworks, query engines, and data engineering tools.
+        </p>
+        <div class="hero-actions">
+          <GithubCta />
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><span class="hero-stat-num">100+</span><span class="hero-stat-label">tools</span></div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat"><span class="hero-stat-num">20+</span><span class="hero-stat-label">categories</span></div>
+          <div class="hero-stat-sep"></div>
+          <div class="hero-stat"><span class="hero-stat-num">open</span><span class="hero-stat-label">source</span></div>
+        </div>
+      </div>
+    </div>
+
+    <slot />
+
+    <SiteFooter />
+  </body>
+</html>
